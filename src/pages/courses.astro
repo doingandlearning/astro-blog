@@ -4,6 +4,38 @@ import BaseLayout from "../layouts/BaseLayout.astro";
 const precordedCourses = await getCollection("prerecorded").then((data) =>
   data.sort((a, b) => a.data.order - b.data.order),
 );
+const platforms = [
+  {
+    label: "Boot.dev",
+    match: "boot.dev",
+    description: [
+      "Boot.dev is an interactive learning platform where you learn by writing and running code in your browser, working through lessons, exercises and projects as you go.",
+      "My courses here link through with my code, KEVINC, already attached. If you sign up using these links, it also helps support my work.",
+    ],
+  },
+  {
+    label: "Pluralsight",
+    match: "pluralsight.com",
+    description: [
+      "Pluralsight has a huge range of topics, from software development and cloud to security and data, so it's a great place to keep learning.",
+      "It's worth asking your employer. Many companies already have a Pluralsight licence or are happy to pay for one.",
+    ],
+  },
+  {
+    label: "egghead",
+    match: "egghead.io",
+    description: [
+      "egghead is mostly focused on web development, with short, practical lessons.",
+    ],
+  },
+];
+const coursesByPlatform = platforms
+  .map(({ label, match, description }) => ({
+    label,
+    description,
+    courses: precordedCourses.filter((c) => c.data.link.includes(match)),
+  }))
+  .filter((group) => group.courses.length > 0);
 const liveCourses = await getCollection("livecourses", ({ data }) => {
   return data.draft !== true;
 }).then((data) => data.sort((a, b) => a.data.order - b.data.order));
@@ -23,6 +55,10 @@ const liveCourses = await getCollection("livecourses", ({ data }) => {
       your use case.
     </p>
     <p>
+      I also develop and deliver longer enablement programmes for teams and
+      organisations.
+    </p>
+    <p>
       These courses are delivered live and are tailored to needs of your team. I
       can work with you to create a bespoke course or you can choose from one of
       the courses below.
@@ -35,12 +71,6 @@ const liveCourses = await getCollection("livecourses", ({ data }) => {
     </p>
   </div>
   <ul>
-    <li>
-      <a href="/courses/harwell-ai">Harwell — Prompt Engineering for Developers (2 days)</a>
-    </li>
-    <li>
-      <a href="/courses/indicia-introduction-python-programmers">Indicia - Introduction to Python for Programmers (5 days)</a>
-    </li>
     {
       liveCourses.map((course) => {
         return (
@@ -61,40 +91,43 @@ const liveCourses = await getCollection("livecourses", ({ data }) => {
       I have a growing library of pre-recorded courses inspired by my in-person
       teaching.
     </p>
-    <p>
-      Right now, these are hosted on egghead and Pluralsight. You'll need to
-      sign up for a subscription there to access them in full.
-    </p>
-    <p>If you have a membership, then watching my courses helps me out.</p>
-    <p>
-      If you don't have a membership, then signing up and watching my courses
-      also helps me out.
-    </p>
   </div>
-  <div class="centered">
-    <div class="grid-container">
-      {
-        precordedCourses.map((course) => {
-          const { image, title, link, cta } = course.data;
-          return (
-            <div class="course-card">
-              <a href={link} target="_blank" rel="noreferrer">
-                <img
-                  src={image.sourceUrl}
-                  class="course-image"
-                  alt={image.altText}
-                />
-                <div class="course-content">
-                  <div class="course-title">{title}</div>
-                  {cta}
+  {
+    coursesByPlatform.map(({ label, description, courses }) => (
+      <>
+        <div class="centered">
+          <h2>{label}</h2>
+        </div>
+        <div class="description-text">
+          {description.map((text) => (
+            <p>{text}</p>
+          ))}
+        </div>
+        <div class="centered">
+          <div class="grid-container">
+            {courses.map((course) => {
+              const { image, title, link, cta } = course.data;
+              return (
+                <div class="course-card">
+                  <a href={link} target="_blank" rel="noreferrer">
+                    <img
+                      src={image.sourceUrl}
+                      class="course-image"
+                      alt={image.altText}
+                    />
+                    <div class="course-content">
+                      <div class="course-title">{title}</div>
+                      {cta}
+                    </div>
+                  </a>
                 </div>
-              </a>
-            </div>
-          );
-        })
-      }
-    </div>
-  </div>
+              );
+            })}
+          </div>
+        </div>
+      </>
+    ))
+  }
 </BaseLayout>
 
 <style>
